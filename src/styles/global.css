@@ -447,17 +447,39 @@ a.tile:hover .tile-mark { transform: translateY(-0.25rem); opacity: 0.8; }
 }
 
 /* ---------- Page transitions ---------- */
-/* Native cross-document view transitions: a work cover (view-transition-name
-   set in Cover.astro) morphs between the home tile and its project page.
-   Browsers without support, and reduced-motion visitors, navigate as before. */
+/* Native cross-document view transitions (Chrome 126+, Safari 18.2+). Older
+   browsers and reduced-motion visitors navigate normally. A work cover and a
+   work or note title morph from the list into the page header; the header
+   stays put; the rest of the page cross-fades with a small lift. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
-  ::view-transition-group(*) { animation-duration: 0.45s; animation-timing-function: var(--ease); }
+  .site-header { view-transition-name: site-header; }
+  ::view-transition-group(*) { animation-duration: 0.32s; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  ::view-transition-group(site-header) { animation: none; }
+  ::view-transition-old(site-header), ::view-transition-new(site-header) { animation: none; }
+  ::view-transition-old(root) { animation: vt-out 0.16s cubic-bezier(0.4, 0, 1, 1) both; }
+  ::view-transition-new(root) { animation: vt-in 0.3s cubic-bezier(0.2, 0, 0, 1) 0.06s both; }
+  @keyframes vt-out { to { opacity: 0; } }
+  @keyframes vt-in { from { opacity: 0; transform: translateY(6px); } }
   /* The tile crops to 4:3 and the project page shows the full image, so both
      cover snapshots fill the moving box and crop instead of stretching. */
   ::view-transition-old(.work-cover), ::view-transition-new(.work-cover) { height: 100%; object-fit: cover; }
+  /* Titles change size: both text snapshots scale with the box and cross-fade. */
+  ::view-transition-old(.title), ::view-transition-new(.title) { height: 100%; width: auto; }
+  /* The card title often wraps differently from the page heading: drop the old text fast so it never ghosts. */
+  ::view-transition-old(.title) { animation: vt-out 0.08s linear both; }
+  ::view-transition-new(.title) { animation: vt-fade 0.2s cubic-bezier(0.2, 0, 0, 1) both; }
+  @keyframes vt-fade { from { opacity: 0; } }
   /* Set by Base.astro on pagereveal: the morph is the entrance, so don't replay .reveal on top. */
   .vt .reveal { animation: none; }
+
+  /* Lists rise in with a short stagger on a normal page load. */
+  .tile, .note-list li { animation: rise 0.6s var(--ease) both; }
+  :is(.tile, .note-list li):nth-child(2) { animation-delay: 0.05s; }
+  :is(.tile, .note-list li):nth-child(3) { animation-delay: 0.1s; }
+  :is(.tile, .note-list li):nth-child(4) { animation-delay: 0.15s; }
+  :is(.tile, .note-list li):nth-child(n+5) { animation-delay: 0.2s; }
+  .vt :is(.tile, .note-list li) { animation: none; }
 }
 
 /* ---------- Print ---------- */
