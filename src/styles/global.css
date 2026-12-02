@@ -458,17 +458,21 @@ a.tile:hover .tile-mark { transform: translateY(-0.25rem); opacity: 0.8; }
   ::view-transition-group(site-header) { animation: none; }
   ::view-transition-old(site-header), ::view-transition-new(site-header) { animation: none; }
   ::view-transition-old(root) { animation: vt-out 0.16s cubic-bezier(0.4, 0, 1, 1) both; }
-  ::view-transition-new(root) { animation: vt-in 0.3s cubic-bezier(0.2, 0, 0, 1) 0.06s both; }
+  ::view-transition-new(root) { animation: vt-in 0.26s cubic-bezier(0.2, 0, 0, 1) 0.1s both; }
   @keyframes vt-out { to { opacity: 0; } }
   @keyframes vt-in { from { opacity: 0; transform: translateY(6px); } }
   /* The tile crops to 4:3 and the project page shows the full image, so both
      cover snapshots fill the moving box and crop instead of stretching. */
   ::view-transition-old(.work-cover), ::view-transition-new(.work-cover) { height: 100%; object-fit: cover; }
   /* Titles change size: both text snapshots scale with the box and cross-fade. */
-  ::view-transition-old(.title), ::view-transition-new(.title) { height: 100%; width: auto; }
+  /* Titles hug their text (width: fit-content) and scale by width from the top-left, so the first line lines up instead of stretching. */
+  ::view-transition-old(.title), ::view-transition-new(.title) { width: 100%; height: auto; }
+  /* A cover that has no partner on the other page (it is off-screen there, see Base.astro) just fades with the page. */
+  ::view-transition-old(.work-cover):only-child, ::view-transition-old(.title):only-child { animation: vt-out 0.16s cubic-bezier(0.4, 0, 1, 1) both; }
+  ::view-transition-new(.work-cover):only-child, ::view-transition-new(.title):only-child { animation: vt-in 0.26s cubic-bezier(0.2, 0, 0, 1) 0.1s both; }
   /* The card title often wraps differently from the page heading: drop the old text fast so it never ghosts. */
-  ::view-transition-old(.title) { animation: vt-out 0.08s linear both; }
-  ::view-transition-new(.title) { animation: vt-fade 0.2s cubic-bezier(0.2, 0, 0, 1) both; }
+  ::view-transition-old(.title) { animation: vt-out 0.06s linear both; }
+  ::view-transition-new(.title) { animation: vt-fade 0.12s cubic-bezier(0.2, 0, 0, 1) both; }
   @keyframes vt-fade { from { opacity: 0; } }
   /* Set by Base.astro on pagereveal: the morph is the entrance, so don't replay .reveal on top. */
   .vt .reveal { animation: none; }

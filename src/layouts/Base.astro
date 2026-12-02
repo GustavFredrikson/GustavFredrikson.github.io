@@ -64,7 +64,20 @@ const year = new Date().getFullYear();
         document.addEventListener('DOMContentLoaded', () => apply(root.dataset.theme));
         // Arrived through a cross-page view transition: let the morph carry the
         // page in and skip the .reveal entrance (see global.css).
-        window.addEventListener('pagereveal', (e) => { if (e.viewTransition) root.classList.add('vt'); });
+        // A cover only morphs when it is on screen on both pages; otherwise it would fly off the edge across the text.
+        // A title only morphs when it sits on one line; a wrapped title can't line up with a one-line one, so it fades with the page.
+        const offscreenCovers = () => {
+          document.querySelectorAll('[style*="work-cover-"]').forEach((el) => {
+            const r = el.getBoundingClientRect();
+            if (r.top > innerHeight * 0.7 || r.bottom < 0) el.style.viewTransitionName = 'none';
+          });
+          document.querySelectorAll('[style*="-title-"]').forEach((el) => {
+            const r = el.getBoundingClientRect(), lh = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.3;
+            if (r.height > lh * 1.5 || r.top > innerHeight || r.bottom < 0) el.style.viewTransitionName = 'none';
+          });
+        };
+        window.addEventListener('pageswap', (e) => { if (e.viewTransition) offscreenCovers(); });
+        window.addEventListener('pagereveal', (e) => { if (e.viewTransition) { root.classList.add('vt'); offscreenCovers(); } });
         window.toggleTheme = () => {
           const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
           try { localStorage.setItem('theme', next); } catch {}

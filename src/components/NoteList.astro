@@ -10,7 +10,7 @@ const { notes, heading: Heading = 'h2' } = Astro.props;
     <li>
       <a href={`/notes/${n.id}/`}>
         <time datetime={n.data.date.toISOString().slice(0, 10)}>{formatDate(n.data.date)}</time>
-        <Heading style={`view-transition-name: note-title-${n.id}; view-transition-class: title`}>{n.data.title}{n.data.draft && ' (draft)'}</Heading>
+        <Heading style={`view-transition-name: note-title-${n.id}; view-transition-class: title; width: fit-content`}>{n.data.title}{n.data.draft && ' (draft)'}</Heading>
         <p>{n.data.summary}</p>
       </a>
     </li>
