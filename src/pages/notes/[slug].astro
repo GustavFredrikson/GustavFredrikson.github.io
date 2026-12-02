@@ -35,7 +35,7 @@ const post = {
   <link slot="head" rel="alternate" type="text/markdown" href={markdown} />
   <article class="page note shell">
     <a class="back" href="/notes/">← All notes</a>
-    <h1 class="reveal">{d.title}</h1>
+    <h1 class="reveal" style={`view-transition-name: note-title-${entry.id}; view-transition-class: title`}>{d.title}</h1>
     <p class="lede reveal">{d.summary}</p>
 
     <dl class="facts reveal">
